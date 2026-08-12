@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 
 
-import { ArrowRight, ShieldCheck, ClipboardList, Train, ChevronRight, Rocket } from "lucide-react";
+import { ArrowRight, ShieldCheck, ClipboardList, Train, ChevronRight, Rocket, Activity } from "lucide-react";
 
 
 
@@ -38,7 +38,7 @@ export function RoleSelectPage() {
 
 
 
-  const enter = (role: "reportante" | "seguridad" | "jefe") => {
+  const enter = (role: "reportante" | "seguridad" | "jefe" | "monitoreo") => {
 
 
 
@@ -46,7 +46,7 @@ export function RoleSelectPage() {
 
 
 
-    navigate(role === "reportante" ? "/reportante" : role === "jefe" ? "/jefe" : "/seguridad");
+    navigate(role === "reportante" ? "/reportante" : role === "jefe" ? "/jefe" : role === "monitoreo" ? "/monitoreo" : "/seguridad");
 
 
 
@@ -218,7 +218,7 @@ export function RoleSelectPage() {
 
 
 
-        <div className="mt-12 grid md:grid-cols-3 gap-5 max-w-5xl">
+        <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl">
 
 
 
@@ -346,6 +346,46 @@ export function RoleSelectPage() {
 
 
 
+          <RoleCard
+
+
+
+            tone="monitoreo"
+
+
+
+            icon={<Activity className="h-6 w-6" />}
+
+
+
+            label="Monitoreo de Incidentes"
+
+
+
+            title="Monitoreo"
+
+
+
+            description="Importe eventos desde Excel/CSV/URL, registre manualmente y gestione incidentes operativos con automatización de campos."
+
+
+
+            bullets={["Importación Excel/CSV/URL", "Campos automáticos", "Mapeo inteligente"]}
+
+
+
+            cta="Ingresar como Monitoreo"
+
+
+
+            onClick={() => enter("monitoreo")}
+
+
+
+          />
+
+
+
         </div>
 
 
@@ -466,7 +506,7 @@ function RoleCard({
 
 
 
-  tone: "reportante" | "seguridad" | "jefe";
+  tone: "reportante" | "seguridad" | "jefe" | "monitoreo";
 
 
 
@@ -554,7 +594,7 @@ function RoleCard({
 
 
 
-            tone === "seguridad" ? "bg-brand-700 text-white" : tone === "jefe" ? "bg-brand-600 text-white" : "bg-surface-2 text-ink-soft"
+            tone === "seguridad" ? "bg-brand-700 text-white" : tone === "jefe" ? "bg-brand-600 text-white" : tone === "monitoreo" ? "bg-[#00A94F] text-white" : "bg-surface-2 text-ink-soft"
 
 
 
