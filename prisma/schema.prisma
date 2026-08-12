@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model OperativeEvent {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  status              String   @default("registrado")
+  
+  // Datos del evento
+  fecha               String
+  horaEvento          String
+  anio                Int
+  mes                 String
+  mes_1               Int
+  sem                 Int
+  dia                 String
+  rangoHorario        String
+  
+  // Clasificación
+  tipoIncidente       String
+  descripcion         String
+  ubicacion           String
+  tipoVia             String
+  direccionVia        String?
+  lugarIncidente      String
+  
+  // Información operacional
+  modeloMR            String?
+  nroMR               String?
+  nroCarrera          String?
+  personalInvolucrado String?
+  
+  // Causa
+  tipoCausa           String
+  posibleCausa        String?
+  informacionAdicional String?
+  
+  // Monitoreo
+  camaraMonitoreada    Boolean  @default(false)
+  camaraSeleccionada   String?
+  demora              String?
+  
+  // Auditoría
+  fuente              String   // MANUAL / EXCEL / URL
+  fechaImportacion    DateTime?
+  archivoOriginal     String?
+  urlOriginal         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  createdBy           String?
+  updatedBy           String?
+  
+  // Historial
+  history             EventHistory[]
+}
+
+model EventHistory {
+  id          String   @id @default(cuid())
+  eventId     String
+  fecha       DateTime @default(now())
+  usuario     String
+  accion      String
+  descripcion String
+  
+  event       OperativeEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  @@index([eventId])
+}

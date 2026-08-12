@@ -27,3 +27,11 @@ pnpm-debug.log*
 tempo/.tempo/
 tempo/node_modules/
 tempo/dist/
+
+/src/generated/prisma
+
+# Secrets y base de datos local de desarrollo — nunca al repo.
+.env
+.env.*
+!.env.example
+prisma/dev.db

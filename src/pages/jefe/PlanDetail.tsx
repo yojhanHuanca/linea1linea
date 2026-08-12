@@ -55,14 +55,11 @@ export function PlanDetail() {
   const [searchParams] = useSearchParams();
   const planIndex = parseInt(searchParams.get("plan") || "0");
   const activityId = searchParams.get("activity");
-  const { cases, acceptPlan, requestExtension, updateActionItem, addExecutionEvidence, addPlanComment, completeExecution } = useStore();
+  const { cases, acceptPlan, requestExtension, updateActionItem, addExecutionEvidence } = useStore();
   const c = cases.find((c) => c.id === id);
   const actionPlans = c?.actionPlans;
   const plan = actionPlans?.[planIndex];
   const item = activityId ? plan?.items.find(i => i.id === activityId) : plan?.items[0];
-  
-  // Estado para ediciones de actividades
-  const [editingDescriptions, setEditingDescriptions] = useState<Record<string, string>>({});
 
   // Calcular progreso dinámicamente basado en las actividades del plan
   const calculateProgress = useCallback(() => {
@@ -144,23 +141,6 @@ export function PlanDetail() {
     setShowExtensionModal(false);
     setExtensionData({ nuevaFecha: extensionData.nuevaFecha, justificacion: "" });
   };
-
-  const handleSaveChanges = () => {
-    // Guardar descripciones editadas
-    Object.entries(editingDescriptions).forEach(([itemId, description]) => {
-      if (description.trim()) {
-        updateActionItem(c.id, itemId, { comment: description.trim() });
-      }
-    });
-    setEditingDescriptions({});
-    window.history.back();
-  };
-
-  const handleCompletePlan = () => {
-    completeExecution(c.id);
-  };
-
-  const allItemsComplete = plan?.items && plan.items.length > 0 && plan.items.every(item => item.status === "completado");
 
   return (
     <JefeShell>
@@ -319,49 +299,51 @@ export function PlanDetail() {
                   </span>
                   <h2 className="text-[14px] font-semibold text-ink">Actividades del plan</h2>
                 </div>
-                <div className="space-y-3">
-                  {plan?.items?.map((activity, idx) => (
-                    <div key={activity.id} className="rounded-xl bg-surface p-3.5 border border-line-soft">
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-[11px] font-semibold text-ink-faint">Actividad #{idx + 1}</p>
-                        <Pill tone={activity.status === "completado" ? "brand" : activity.status === "en_progreso" ? "info" : "neutral"} dot>
-                          {activity.status === "completado" ? "Finalizada" : activity.status === "en_progreso" ? "En proceso" : "Pendiente"}
-                        </Pill>
-                      </div>
-                      <div className="grid sm:grid-cols-2 gap-3 mb-3">
-                        <div>
-                          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Responsable</p>
-                          <p className="text-[12.5px] text-ink leading-relaxed">{activity.owner}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Área</p>
-                          <p className="text-[12.5px] text-ink leading-relaxed">{activity.area ? AREA_LABELS[activity.area as keyof typeof AREA_LABELS] : "—"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Prioridad</p>
-                          <p className="text-[12.5px] text-ink leading-relaxed">{activity.priority || "media"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Inicio</p>
-                          <p className="text-[12.5px] text-ink leading-relaxed">{formatDate(activity.startDate)}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Fin</p>
-                          <p className="text-[12.5px] text-ink leading-relaxed">{formatDate(activity.dueDate)}</p>
-                        </div>
-                      </div>
+                <div className="rounded-xl bg-surface p-3.5 border border-line-soft">
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {plan.planCode && (
                       <div>
-                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Descripción</p>
-                        <textarea
-                          value={editingDescriptions[activity.id] || activity.description}
-                          onChange={(e) => setEditingDescriptions(prev => ({ ...prev, [activity.id]: e.target.value }))}
-                          className="w-full text-[12.5px] px-3 py-2 rounded-lg border border-line bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all resize-none"
-                          rows={2}
-                          placeholder="Descripción de la actividad..."
-                        />
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Código</p>
+                        <p className="text-[12.5px] text-ink leading-relaxed">{plan.planCode}</p>
                       </div>
+                    )}
+                    {(plan.secondResponsible || (plan.items && plan.items.length > 0 && plan.items[0].owner)) && (
+                      <div>
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Responsable</p>
+                        <p className="text-[12.5px] text-ink leading-relaxed">{plan.secondResponsible || (plan.items && plan.items[0].owner)}</p>
+                      </div>
+                    )}
+                    {plan.actionType && (
+                      <div>
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Tipo</p>
+                        <p className="text-[12.5px] text-ink leading-relaxed">{plan.actionType}</p>
+                      </div>
+                    )}
+                    {plan.sentToArea && (
+                      <div>
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Área</p>
+                        <p className="text-[12.5px] text-ink leading-relaxed">{AREA_LABELS[plan.sentToArea as keyof typeof AREA_LABELS]}</p>
+                      </div>
+                    )}
+                    {plan.startDate && (
+                      <div>
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Inicio</p>
+                        <p className="text-[12.5px] text-ink leading-relaxed">{formatDate(plan.startDate)}</p>
+                      </div>
+                    )}
+                    {plan.dueDate && (
+                      <div>
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Fin</p>
+                        <p className="text-[12.5px] text-ink leading-relaxed">{formatDate(plan.dueDate)}</p>
+                      </div>
+                    )}
+                  </div>
+                  {plan.description && (
+                    <div className="mt-3">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint mb-1">Descripción</p>
+                      <p className="text-[12.5px] text-ink leading-relaxed">{plan.description}</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
 
@@ -391,18 +373,18 @@ export function PlanDetail() {
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint mb-2.5">
                   Comentarios de ejecución
-                  {plan?.comments && plan.comments.length > 0 && <span className="ml-1.5 text-ink-quiet">({plan.comments.length})</span>}
+                  {c.evidence && c.evidence.filter(e => e.kind === "documento" && e.size === "0 KB").length > 0 && <span className="ml-1.5 text-ink-quiet">({c.evidence.filter(e => e.kind === "documento" && e.size === "0 KB").length})</span>}
                 </p>
                 <div className="space-y-2 mb-3">
-                  {plan?.comments && plan.comments.length > 0 ? (
-                    plan.comments.map((comment, index) => (
+                  {c.evidence && c.evidence.filter(e => e.kind === "documento" && e.size === "0 KB").length > 0 ? (
+                    c.evidence.filter(e => e.kind === "documento" && e.size === "0 KB").map((ev, index) => (
                       <div key={index} className="flex items-center gap-3 p-3 bg-surface-2 rounded-lg">
                         <span className="grid place-items-center h-8 w-8 rounded-lg bg-surface-3 text-ink-quiet">
                           <MessageSquare className="h-4 w-4" />
                         </span>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[12.5px] font-medium text-ink truncate">{comment.text}</p>
-                          <p className="text-[11px] text-ink-quiet">{comment.author} · {formatDate(comment.at)}</p>
+                          <p className="text-[12.5px] font-medium text-ink truncate">{ev.name}</p>
+                          <p className="text-[11px] text-ink-quiet">{formatDate(ev.at)}</p>
                         </div>
                       </div>
                     ))
@@ -419,7 +401,14 @@ export function PlanDetail() {
                   />
                   <Button size="sm" onClick={() => { 
                     if (comment.trim()) { 
-                      addPlanComment(c.id, planIndex, comment.trim());
+                      const evidence = {
+                        id: uid("ev"),
+                        name: comment.trim(),
+                        kind: "documento" as const,
+                        size: "0 KB",
+                        at: new Date().toISOString()
+                      };
+                      addExecutionEvidence(c.id, evidence);
                       setComment(""); 
                     }
                   }} className="bg-brand-700 hover:bg-brand-800 transition-colors">
@@ -501,14 +490,9 @@ export function PlanDetail() {
               <Check className="h-4 w-4 mr-2" /> Aceptar Plan
             </Button>
           )}
-          <Button variant="outline" className="flex-1 hover:bg-surface-2 transition-colors" size="lg" onClick={handleSaveChanges}>
+          <Button variant="outline" className="flex-1 hover:bg-surface-2 transition-colors" size="lg">
             <Save className="h-4 w-4 mr-2" /> Guardar cambios
           </Button>
-          {allItemsComplete && isAccepted && (
-            <Button onClick={handleCompletePlan} className="flex-1 bg-success hover:bg-success/90 transition-colors text-white" size="lg">
-              <CheckCircle2 className="h-4 w-4 mr-2" /> Completar Plan
-            </Button>
-          )}
         </div>
       </div>
 
